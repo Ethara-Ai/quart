@@ -37,12 +37,7 @@ class _TestWrapper:
         self.headers = headers
 
     def get_all(self, name: str, default: Any | None = None) -> list[str]:
-        name = name.lower()
-        result = []
-        for key, value in self.headers:
-            if key.lower() == name:
-                result.append(value)
-        return result or default or []
+        pass
 
 
 class _TestCookieJarResponse:
@@ -50,7 +45,7 @@ class _TestCookieJarResponse:
         self.headers = headers
 
     def info(self) -> _TestWrapper:
-        return _TestWrapper(self.headers)
+        pass
 
 
 class QuartClient:
@@ -89,49 +84,7 @@ class QuartClient:
         auth: Authorization | tuple[str, str] | None = None,
         subdomain: str | None = None,
     ) -> Response:
-        self.push_promises = []
-        response = await self._make_request(
-            path,
-            method,
-            headers,
-            data,
-            form,
-            files,
-            query_string,
-            json,
-            scheme,
-            root_path,
-            http_version,
-            scope_base,
-            auth,
-            subdomain,
-        )
-        if follow_redirects:
-            while response.status_code >= 300 and response.status_code <= 399:
-                # Most browsers respond to an HTTP 302 with a GET request to the
-                # new location, despite what the HTTP spec says. HTTP 303 should
-                # always be responded to with a GET request.
-                if response.status_code == 302 or response.status_code == 303:
-                    method = "GET"
-                response = await self._make_request(
-                    response.location,
-                    method,
-                    headers,
-                    data,
-                    form,
-                    files,
-                    query_string,
-                    json,
-                    scheme,
-                    root_path,
-                    http_version,
-                    scope_base,
-                    auth,
-                    subdomain,
-                )
-        if self.preserve_context:
-            _cv_request.set(self.app._preserved_context)  # type: ignore
-        return response
+        pass
 
     def request(
         self,
@@ -147,32 +100,7 @@ class QuartClient:
         auth: Authorization | tuple[str, str] | None = None,
         subdomain: str | None = None,
     ) -> TestHTTPConnectionProtocol:
-        headers, path, query_string_bytes = make_test_headers_path_and_query_string(
-            self.app,
-            path,
-            headers,
-            query_string,
-            auth,
-            subdomain,
-        )
-        if self.cookie_jar is not None:
-            for cookie in self.cookie_jar:
-                headers.add("cookie", f"{cookie.name}={cookie.value}")
-        scope = make_test_scope(
-            "http",
-            path,
-            method,
-            headers,
-            query_string_bytes,
-            scheme,
-            root_path,
-            http_version,
-            scope_base,
-            _preserve_context=self.preserve_context,
-        )
-        return self.http_connection_class(
-            self.app, scope, _preserve_context=self.preserve_context
-        )
+        pass
 
     def websocket(
         self,
@@ -188,30 +116,7 @@ class QuartClient:
         auth: Authorization | tuple[str, str] | None = None,
         subdomain: str | None = None,
     ) -> TestWebsocketConnectionProtocol:
-        headers, path, query_string_bytes = make_test_headers_path_and_query_string(
-            self.app,
-            path,
-            headers,
-            query_string,
-            auth,
-            subdomain,
-        )
-        if self.cookie_jar is not None:
-            for cookie in self.cookie_jar:
-                headers.add("cookie", f"{cookie.name}={cookie.value}")
-        scope = make_test_scope(
-            "websocket",
-            path,
-            "GET",
-            headers,
-            query_string_bytes,
-            scheme,
-            root_path,
-            http_version,
-            scope_base,
-            _preserve_context=self.preserve_context,
-        )
-        return self.websocket_connection_class(self.app, scope)
+        pass
 
     async def delete(self, *args: Any, **kwargs: Any) -> Response:
         """Make a DELETE request.
@@ -219,7 +124,7 @@ class QuartClient:
         See :meth:`~quart.testing.QuartClient.open` for argument
         details.
         """
-        return await self.open(*args, method="DELETE", **kwargs)
+        pass
 
     async def get(self, *args: Any, **kwargs: Any) -> Response:
         """Make a GET request.
@@ -235,7 +140,7 @@ class QuartClient:
         See :meth:`~quart.testing.QuartClient.open` for argument
         details.
         """
-        return await self.open(*args, method="HEAD", **kwargs)
+        pass
 
     async def options(self, *args: Any, **kwargs: Any) -> Response:
         """Make a OPTIONS request.
@@ -243,7 +148,7 @@ class QuartClient:
         See :meth:`~quart.testing.QuartClient.open` for argument
         details.
         """
-        return await self.open(*args, method="OPTIONS", **kwargs)
+        pass
 
     async def patch(self, *args: Any, **kwargs: Any) -> Response:
         """Make a PATCH request.
@@ -251,7 +156,7 @@ class QuartClient:
         See :meth:`~quart.testing.QuartClient.open` for argument
         details.
         """
-        return await self.open(*args, method="PATCH", **kwargs)
+        pass
 
     async def post(self, *args: Any, **kwargs: Any) -> Response:
         """Make a POST request.
@@ -259,7 +164,7 @@ class QuartClient:
         See :meth:`~quart.testing.QuartClient.open` for argument
         details.
         """
-        return await self.open(*args, method="POST", **kwargs)
+        pass
 
     async def put(self, *args: Any, **kwargs: Any) -> Response:
         """Make a PUT request.
@@ -275,7 +180,7 @@ class QuartClient:
         See :meth:`~quart.testing.QuartClient.open` for argument
         details.
         """
-        return await self.open(*args, method="TRACE", **kwargs)
+        pass
 
     def set_cookie(
         self,
@@ -315,9 +220,7 @@ class QuartClient:
         self, server_name: str, key: str, path: str = "/", domain: str | None = None
     ) -> None:
         """Delete a cookie (set to expire immediately)."""
-        self.set_cookie(
-            server_name, key, expires=0, max_age=0, path=path, domain=domain
-        )
+        pass
 
     @asynccontextmanager
     async def session_transaction(
@@ -335,52 +238,7 @@ class QuartClient:
         http_version: str = "1.1",
         auth: Authorization | tuple[str, str] | None = None,
     ) -> AsyncGenerator[SessionMixin, None]:
-        if self.cookie_jar is None:
-            raise RuntimeError(
-                "Session transactions only make sense with cookies enabled."
-            )
-
-        if headers is None:
-            headers = Headers()
-        elif isinstance(headers, Headers):
-            headers = headers
-        elif headers is not None:
-            headers = Headers(headers)
-        for cookie in self.cookie_jar:
-            headers.add("cookie", f"{cookie.name}={cookie.value}")
-
-        original_request_ctx = _cv_request.get(None)
-        async with self.app.test_request_context(
-            path,
-            method=method,
-            headers=headers,
-            query_string=query_string,
-            scheme=scheme,
-            data=data,
-            form=form,
-            json=json,
-            root_path=root_path,
-            http_version=http_version,
-            auth=auth,
-        ) as ctx:
-            session_interface = self.app.session_interface
-            session = await session_interface.open_session(self.app, ctx.request)
-            if session is None:
-                raise RuntimeError("Error opening the session. Check the secret_key?")
-
-            token = _cv_request.set(original_request_ctx)
-            try:
-                yield session
-            finally:
-                _cv_request.reset(token)
-
-            response = self.app.response_class(b"")
-            if not session_interface.is_null_session(session):
-                await session_interface.save_session(self.app, session, response)
-            self.cookie_jar.extract_cookies(
-                _TestCookieJarResponse(response.headers),  # type: ignore
-                U2Request(ctx.request.url),
-            )
+        pass
 
     async def __aenter__(self) -> QuartClient:
         if self.preserve_context:
@@ -418,40 +276,4 @@ class QuartClient:
         auth: Authorization | tuple[str, str] | None = None,
         subdomain: str | None = None,
     ) -> Response:
-        headers, path, query_string_bytes = make_test_headers_path_and_query_string(
-            self.app, path, headers, query_string, auth, subdomain
-        )
-        request_data, body_headers = make_test_body_with_headers(
-            data=data, form=form, files=files, json=json, app=self.app
-        )
-        headers.update(**body_headers)
-
-        if self.cookie_jar is not None:
-            for cookie in self.cookie_jar:
-                headers.add("cookie", f"{cookie.name}={cookie.value}")
-
-        scope = make_test_scope(
-            "http",
-            path,
-            method,
-            headers,
-            query_string_bytes,
-            scheme,
-            root_path,
-            http_version,
-            scope_base,
-            _preserve_context=self.preserve_context,
-        )
-        async with self.http_connection_class(
-            self.app, scope, _preserve_context=self.preserve_context
-        ) as connection:
-            await connection.send(request_data)
-            await connection.send_complete()
-        response = await connection.as_response()
-        if self.cookie_jar is not None:
-            self.cookie_jar.extract_cookies(
-                _TestCookieJarResponse(response.headers),  # type: ignore
-                U2Request(f"{scheme}://{headers['host']}{path}"),
-            )
-        self.push_promises.extend(connection.push_promises)
-        return response
+        pass

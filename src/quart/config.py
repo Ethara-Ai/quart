@@ -35,4 +35,4 @@ class Config(FlaskConfig):
                 raised it is ignored and the value remains a
                 string. The default is :func:`json.loads`.
         """
-        return super().from_prefixed_env(prefix, loads=loads)
+        pass

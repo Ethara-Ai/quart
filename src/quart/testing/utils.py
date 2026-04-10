@@ -51,31 +51,7 @@ def make_test_headers_path_and_query_string(
         query_string: To send as a dictionary, alternatively the
             query_string can be determined from the path.
     """
-    if headers is None:
-        headers = Headers()
-    elif isinstance(headers, Headers):
-        headers = headers
-    elif headers is not None:
-        headers = Headers(headers)
-
-    if auth is not None:
-        if isinstance(auth, tuple):
-            auth = Authorization("basic", {"username": auth[0], "password": auth[1]})
-        headers.setdefault("Authorization", auth.to_header())
-
-    headers.setdefault("User-Agent", "Quart")
-    host = app.config["SERVER_NAME"] or "localhost"
-    if subdomain is not None:
-        host = f"{subdomain}.{host}"
-    headers.setdefault("host", host)
-    if "?" in path and query_string is not None:
-        raise ValueError("Query string is defined in the path and as an argument")
-    if query_string is None:
-        path, _, query_string_raw = path.partition("?")
-    else:
-        query_string_raw = urlencode(query_string, doseq=True)
-    query_string_bytes = query_string_raw.encode("ascii")
-    return headers, unquote(path), query_string_bytes
+    pass
 
 
 def make_test_body_with_headers(
@@ -97,57 +73,7 @@ def make_test_body_with_headers(
         json: Data to send json encoded in the request body.
 
     """
-    if [json is not sentinel, form is not None, data is not None].count(True) > 1:
-        raise ValueError(
-            "Quart test args 'json', 'form', and 'data' are mutually exclusive"
-        )
-    if [json is not sentinel, files is not None, data is not None].count(True) > 1:
-        raise ValueError(
-            "Quart test args 'files', 'json', and 'data' are mutually exclusive"
-        )
-
-    request_data = b""
-
-    headers = Headers()
-
-    if isinstance(data, str):
-        request_data = data.encode("utf-8")
-    elif isinstance(data, bytes):
-        request_data = data
-
-    if json is not sentinel:
-        request_data = dumps(json).encode("utf-8")
-        headers["Content-Type"] = "application/json"
-    elif files is not None:
-        boundary = "----QuartBoundary"
-        headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
-        encoder = MultipartEncoder(boundary.encode())
-        request_data += encoder.send_event(Preamble(data=b""))
-        for key, file_storage in files.items():
-            request_data += encoder.send_event(
-                File(
-                    name=key,
-                    filename=file_storage.filename,
-                    headers=file_storage.headers,
-                )
-            )
-            chunk = file_storage.read(16384)
-            while chunk != b"":
-                request_data += encoder.send_event(Data(data=chunk, more_data=True))
-                chunk = file_storage.read(16384)
-            request_data += encoder.send_event(Data(data=b"", more_data=False))
-        if form is not None:
-            for key, value in form.items():
-                request_data += encoder.send_event(Field(name=key, headers=Headers()))
-                request_data += encoder.send_event(
-                    Data(data=value.encode("utf-8"), more_data=False)
-                )
-        request_data += encoder.send_event(Epilogue(data=b""))
-    elif form is not None:
-        request_data = urlencode(form).encode("utf-8")
-        headers["Content-Type"] = "application/x-www-form-urlencoded"
-
-    return request_data, headers
+    pass
 
 
 @overload
@@ -195,27 +121,7 @@ def make_test_scope(
     *,
     _preserve_context: bool = False,
 ) -> Scope:
-    scope = {
-        "type": type_,
-        "http_version": http_version,
-        "asgi": {"spec_version": "2.1"},
-        "method": method,
-        "scheme": scheme,
-        "path": path,
-        "raw_path": iri_to_uri(path).encode("ascii"),
-        "query_string": query_string,
-        "root_path": root_path,
-        "headers": encode_headers(headers),
-        "extensions": {},
-        "_quart._preserve_context": _preserve_context,
-    }
-    if scope_base is not None:
-        scope.update(scope_base)
-    if type_ == "http" and http_version in {"2", "3"}:
-        scope["extensions"] = {"http.response.push": {}}
-    elif type_ == "websocket":
-        scope["extensions"] = {"websocket.http.response": {}}
-    return cast(Scope, scope)
+    pass
 
 
 async def no_op_push(path: str, headers: Headers) -> None:

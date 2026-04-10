@@ -58,8 +58,7 @@ class ResponseBody(ABC):
 
 
 def _raise_if_invalid_range(begin: int, end: int, size: int) -> None:
-    if begin >= end or abs(begin) > size:
-        raise RequestedRangeNotSatisfiable()
+    pass
 
 
 class DataBody(ResponseBody):
@@ -80,11 +79,7 @@ class DataBody(ResponseBody):
         return _DataBodyGen(self)
 
     async def make_conditional(self, begin: int, end: int | None) -> int:
-        self.begin = begin
-        self.end = len(self.data) if end is None else end
-        self.end = min(len(self.data), self.end)
-        _raise_if_invalid_range(self.begin, self.end, len(self.data))
-        return len(self.data)
+        pass
 
 
 class _DataBodyGen(AsyncIterator[bytes]):
@@ -174,11 +169,7 @@ class FileBody(ResponseBody):
             raise StopAsyncIteration()
 
     async def make_conditional(self, begin: int, end: int | None) -> int:
-        self.begin = begin
-        self.end = self.size if end is None else end
-        self.end = min(self.size, self.end)
-        _raise_if_invalid_range(self.begin, self.end, self.size)
-        return self.size
+        pass
 
 
 class IOBody(ResponseBody):
@@ -228,11 +219,7 @@ class IOBody(ResponseBody):
             raise StopAsyncIteration()
 
     async def make_conditional(self, begin: int, end: int | None) -> int:
-        self.begin = begin
-        self.end = self.size if end is None else end
-        self.end = min(self.size, self.end)
-        _raise_if_invalid_range(self.begin, self.end, self.size)
-        return self.size
+        pass
 
 
 class Response(SansIOResponse):
@@ -303,10 +290,7 @@ class Response(SansIOResponse):
 
     @property
     def max_cookie_size(self) -> int:  # type: ignore
-        if current_app:
-            return current_app.config["MAX_COOKIE_SIZE"]
-
-        return super().max_cookie_size
+        pass
 
     @overload
     async def get_data(self, as_text: Literal[True]) -> str: ...
@@ -335,25 +319,19 @@ class Response(SansIOResponse):
 
         This will encode using the :attr:`charset`.
         """
-        if isinstance(data, str):
-            bytes_data = data.encode()
-        else:
-            bytes_data = data
-        self.response = self.data_body_class(bytes_data)
-        if self.automatically_set_content_length:
-            self.content_length = len(bytes_data)
+        pass
 
     @property
     async def data(self) -> bytes:
-        return await self.get_data(as_text=False)
+        pass
 
     @data.setter
     def data(self, value: bytes) -> None:
-        self.set_data(value)
+        pass
 
     @property
     async def json(self) -> Any:
-        return await self.get_json()
+        pass
 
     async def get_json(self, force: bool = False, silent: bool = False) -> Any:
         """Parses the body data as JSON and returns it.
@@ -376,20 +354,7 @@ class Response(SansIOResponse):
             return None
 
     def _is_range_request_processable(self, request: Request) -> bool:
-        return (
-            "If-Range" not in request.headers
-            or not is_resource_modified(
-                http_range=request.headers.get("Range"),
-                http_if_range=request.headers.get("If-Range"),
-                http_if_modified_since=request.headers.get("If-Modified-Since"),
-                http_if_none_match=request.headers.get("If-None-Match"),
-                http_if_match=request.headers.get("If-Match"),
-                etag=self.headers.get("etag"),
-                data=None,
-                last_modified=self.headers.get("last-modified"),
-                ignore_if_range=False,
-            )
-        ) and "Range" in request.headers
+        pass
 
     async def _process_range_request(
         self,
@@ -397,40 +362,7 @@ class Response(SansIOResponse):
         complete_length: int | None = None,
         accept_ranges: str | None = None,
     ) -> bool:
-        if (
-            accept_ranges is None
-            or complete_length is None
-            or complete_length == 0
-            or not self._is_range_request_processable(request)
-        ):
-            return False
-
-        request_range = request.range
-
-        if request_range is None:
-            raise RequestedRangeNotSatisfiable(complete_length)
-
-        if request_range.units != "bytes" or len(request_range.ranges) > 1:
-            raise RequestedRangeNotSatisfiable()
-
-        begin, end = request_range.ranges[0]
-        try:
-            complete_length = await self.response.make_conditional(begin, end)  # type: ignore
-        except AttributeError:
-            await self.make_sequence()
-            complete_length = await self.response.make_conditional(begin, end)  # type: ignore
-
-        self.content_length = self.response.end - self.response.begin  # type: ignore
-        self.headers["Accept-Ranges"] = accept_ranges
-        self.content_range = ContentRange(
-            request_range.units,
-            self.response.begin,  # type: ignore
-            self.response.end,  # type: ignore
-            complete_length,
-        )
-        self.status_code = 206
-
-        return True
+        pass
 
     async def make_conditional(
         self,
@@ -438,30 +370,7 @@ class Response(SansIOResponse):
         accept_ranges: bool | str = False,
         complete_length: int | None = None,
     ) -> Response:
-        if request.method in {"GET", "HEAD"}:
-            accept_ranges = _clean_accept_ranges(accept_ranges)
-            is206 = await self._process_range_request(
-                request, complete_length, accept_ranges
-            )
-            if not is206 and not is_resource_modified(
-                http_range=request.headers.get("Range"),
-                http_if_range=request.headers.get("If-Range"),
-                http_if_modified_since=request.headers.get("If-Modified-Since"),
-                http_if_none_match=request.headers.get("If-None-Match"),
-                http_if_match=request.headers.get("If-Match"),
-                etag=self.headers.get("etag"),
-                data=None,
-                last_modified=self.headers.get("last-modified"),
-                ignore_if_range=True,
-            ):
-                if parse_etags(request.headers.get("If-Match")):
-                    self.status_code = 412
-                else:
-                    self.status_code = 304
-                    self.set_data(b"")
-                    del self.content_length
-
-        return self
+        pass
 
     async def make_sequence(self) -> None:
         data = b"".join([value async for value in self.iter_encode()])
@@ -477,24 +386,14 @@ class Response(SansIOResponse):
 
     async def freeze(self) -> None:
         """Freeze this object ready for pickling."""
-        self.set_data(await self.get_data())
+        pass
 
     async def add_etag(self, overwrite: bool = False, weak: bool = False) -> None:
-        if overwrite or "etag" not in self.headers:
-            self.set_etag(md5(await self.get_data(as_text=False)).hexdigest(), weak)
+        pass
 
     def _set_or_pop_header(self, key: str, value: str) -> None:
-        if value == "":
-            self.headers.pop(key, None)
-        else:
-            self.headers[key] = value
+        pass
 
 
 def _clean_accept_ranges(accept_ranges: bool | str) -> str:
-    if accept_ranges is True:
-        return "bytes"
-    elif accept_ranges is False:
-        return "none"
-    elif isinstance(accept_ranges, str):
-        return accept_ranges
-    raise ValueError("Invalid accept_ranges value")
+    pass

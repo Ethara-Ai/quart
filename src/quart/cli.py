@@ -286,22 +286,7 @@ def with_appcontext(fn: Callable | None = None) -> Callable:
 
     @click.pass_context
     def decorator(__ctx: click.Context, *args: Any, **kwargs: Any) -> Any:
-        async def _inner() -> Any:
-            async with __ctx.ensure_object(ScriptInfo).load_app().app_context():
-                try:
-                    return __ctx.invoke(fn, *args, **kwargs)
-                except RuntimeError as error:
-                    if (
-                        error.args[0]
-                        == "Cannot run the event loop while another loop is running"
-                    ):
-                        click.echo(
-                            "The appcontext cannot be used with a command that"
-                            " runs an event loop. See quart#361 for more details"
-                        )
-                    raise
-
-        return asyncio.run(_inner())
+        pass
 
     return functools.update_wrapper(decorator, fn)
 
@@ -322,31 +307,16 @@ class AppGroup(click.Group):
         wrap_for_ctx = kwargs.pop("with_appcontext", False)
 
         def decorator(f: Callable) -> Callable:
-            if wrap_for_ctx:
-                f = with_appcontext(f)
-            return click.Group.command(self, *args, **kwargs)(f)
+            pass
 
         return decorator
 
     def group(self, *args: Any, **kwargs: Any) -> Callable:  # type: ignore
-        kwargs.setdefault("cls", AppGroup)
-        return super().group(*args, **kwargs)
+        pass
 
 
 def get_version(ctx: Any, param: Any, value: Any) -> None:
-    if not value or ctx.resilient_parsing:
-        return
-
-    quart_version = version("quart")
-    werkzeug_version = version("werkzeug")
-
-    click.echo(
-        f"Python {platform.python_version()}\n"
-        f"Quart {quart_version}\n"
-        f"Werkzeug {werkzeug_version}",
-        color=ctx.color,
-    )
-    ctx.exit()
+    pass
 
 
 version_option = click.Option(
@@ -360,12 +330,7 @@ version_option = click.Option(
 
 
 def _set_app(ctx: click.Context, param: click.Option, value: str | None) -> str | None:
-    if value is None:
-        return None
-
-    info = ctx.ensure_object(ScriptInfo)
-    info.app_import_path = value
-    return value
+    pass
 
 
 # This option is eager so the app will be available if --help is given.
@@ -390,18 +355,7 @@ _app_option = click.Option(
 def _set_debug(ctx: click.Context, param: click.Option, value: bool) -> bool | None:
     # If the flag isn't provided, it will default to False. Don't use
     # that, let debug be set by env in that case.
-    source = ctx.get_parameter_source(param.name)
-
-    if source is not None and source in (
-        ParameterSource.DEFAULT,
-        ParameterSource.DEFAULT_MAP,
-    ):
-        return None
-
-    # Set with env var instead of ScriptInfo.load so that it can be
-    # accessed early during a factory function.
-    os.environ["QUART_DEBUG"] = "1" if value else "0"
-    return value
+    pass
 
 
 _debug_option = click.Option(
@@ -415,24 +369,7 @@ _debug_option = click.Option(
 def _env_file_callback(
     ctx: click.Context, param: click.Option, value: str | None
 ) -> str | None:
-    if value is None:
-        return None
-
-    import importlib
-
-    try:
-        importlib.import_module("dotenv")
-    except ImportError:
-        raise click.BadParameter(
-            "python-dotenv must be installed to load an env file.",
-            ctx=ctx,
-            param=param,
-        ) from None
-
-    # Don't check QUART_SKIP_DOTENV, that only disables automatically
-    # loading .env and .quartenv files.
-    load_dotenv(value)
-    return value
+    pass
 
 
 # This option is eager so env vars are loaded as early as possible to be
@@ -486,62 +423,13 @@ class QuartGroup(AppGroup):
         self._loaded_plugin_commands = False
 
     def _load_plugin_commands(self) -> None:
-        if self._loaded_plugin_commands:
-            return
-
-        if sys.version_info >= (3, 10):
-            from importlib.metadata import entry_points
-        else:
-            # Use a backport on Python < 3.10. We technically have
-            # importlib.metadata on 3.8+, but the API changed in 3.10,
-            # so use the backport for consistency.
-            from importlib_metadata import entry_points
-
-        for point in entry_points(group="quart.commands"):
-            self.add_command(point.load(), point.name)
-
-        self._loaded_plugin_commands = True
+        pass
 
     def get_command(self, ctx: click.Context, name: str) -> click.Command:
-        self._load_plugin_commands()
-
-        rv = super().get_command(ctx, name)
-
-        if rv is not None:
-            return rv
-
-        info = ctx.ensure_object(ScriptInfo)
-
-        # Look up commands provided by the app, showing an error and
-        # continuing if the app couldn't be loaded.
-        try:
-            app = info.load_app()
-        except NoAppException as e:
-            click.secho(f"Error: {e.format_message()}\n", err=True, fg="red")
-            return None
-
-        return app.cli.get_command(ctx, name)
+        pass
 
     def list_commands(self, ctx: click.Context) -> list[str]:
-        self._load_plugin_commands()
-
-        rv = set(super().list_commands(ctx))
-        info = ctx.ensure_object(ScriptInfo)
-
-        # Add commands provided by the app, showing an error and
-        # continuing if the app couldn't be loaded.
-        try:
-            rv.update(info.load_app().cli.list_commands(ctx))
-        except NoAppException as e:
-            # When an app couldn't be loaded, show the error message
-            # without the traceback.
-            click.secho(f"Error: {e.format_message()}\n", err=True, fg="red")
-        except Exception:
-            # When any other errors occurred during loading, show the
-            # full traceback.
-            click.secho(f"{traceback.format_exc()}\n", err=True, fg="red")
-
-        return sorted(rv)
+        pass
 
     def make_context(
         self,
@@ -552,25 +440,10 @@ class QuartGroup(AppGroup):
     ) -> click.Context:
         # Attempt to load .env and .quartenv files. The --env-file
         # option can cause another file to be loaded.
-        if get_load_dotenv(self.load_dotenv):
-            load_dotenv()
-
-        if "obj" not in extra and "obj" not in self.context_settings:
-            extra["obj"] = ScriptInfo(
-                create_app=self.create_app, set_debug_flag=self.set_debug_flag
-            )
-
-        return super().make_context(info_name, args, parent=parent, **extra)
+        pass
 
     def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
-        if not args and self.no_args_is_help:
-            # Attempt to load --env-file and --app early in case they
-            # were given as env vars. Otherwise no_args_is_help will not
-            # see commands from app.cli.
-            _env_file_option.handle_parse_result(ctx, {}, [])
-            _app_option.handle_parse_result(ctx, {}, [])
-
-        return super().parse_args(ctx, args)
+        pass
 
 
 def load_dotenv(path: str | os.PathLike | None = None) -> bool:
@@ -582,39 +455,7 @@ def load_dotenv(path: str | os.PathLike | None = None) -> bool:
     :param path: Load the file at this location instead of searching.
     :return: ``True`` if a file was loaded.
     """
-    try:
-        import dotenv
-    except ImportError:
-        if path or os.path.isfile(".env") or os.path.isfile(".quartenv"):
-            click.secho(
-                " * Tip: There are .env or .quartenv files present."
-                ' Do "pip install python-dotenv" to use them.',
-                fg="yellow",
-                err=True,
-            )
-
-        return False
-
-    # Always return after attempting to load a given path, don't load
-    # the default files.
-    if path is not None:
-        if os.path.isfile(path):
-            return dotenv.load_dotenv(path, encoding="utf-8")
-
-        return False
-
-    loaded = False
-
-    for name in (".env", ".quartenv"):
-        path = dotenv.find_dotenv(name, usecwd=True)
-
-        if not path:
-            continue
-
-        dotenv.load_dotenv(path, encoding="utf-8")
-        loaded = True
-
-    return loaded  # True if at least one file was located and loaded.
+    pass
 
 
 @click.command("run", short_help="Run a development server.")
@@ -647,20 +488,7 @@ def run_command(
     certfile: str,
 ) -> None:
     """Run a local development server."""
-    app = info.load_app()
-    debug = get_debug_flag()
-
-    if reload is None:
-        reload = debug
-
-    app.run(
-        debug=debug,
-        host=host,
-        port=port,
-        certfile=certfile,
-        keyfile=keyfile,
-        use_reloader=reload,
-    )
+    pass
 
 
 @click.command("shell", short_help="Run a shell in the app context.")
@@ -672,41 +500,7 @@ def shell_command() -> None:
     This is useful for executing small snippets of management code
     without having to manually configure the application.
     """
-    banner = (
-        f"Python {sys.version} on {sys.platform}\n"
-        f"App: {current_app.import_name}\n"
-        f"Instance: {current_app.instance_path}"
-    )
-    ctx: dict = {}
-
-    # Support the regular Python interpreter startup script if someone
-    # is using it.
-    startup = os.environ.get("PYTHONSTARTUP")
-    if startup and os.path.isfile(startup):
-        with open(startup) as f:
-            eval(compile(f.read(), startup, "exec"), ctx)
-
-    ctx.update(current_app.make_shell_context())
-
-    # Site, customize, or startup script can set a hook to call when
-    # entering interactive mode. The default one sets up readline with
-    # tab and history completion.
-    interactive_hook = getattr(sys, "__interactivehook__", None)
-
-    if interactive_hook is not None:
-        try:
-            import readline
-            from rlcompleter import Completer
-        except ImportError:
-            pass
-        else:
-            # rlcompleter uses __main__.__dict__ by default, which is
-            # quart.__main__. Use the shell context instead.
-            readline.set_completer(Completer(ctx).complete)
-
-        interactive_hook()
-
-    code.interact(banner=banner, local=ctx)
+    pass
 
 
 @click.command("routes", short_help="Show the routes for the app.")
@@ -724,41 +518,7 @@ def shell_command() -> None:
 @with_appcontext
 def routes_command(sort: str, all_methods: bool) -> None:
     """Show all registered routes with endpoints and methods."""
-
-    rules = list(current_app.url_map.iter_rules())
-    if not rules:
-        click.echo("No routes were registered.")
-        return
-
-    ignored_methods = set() if all_methods else {"HEAD", "OPTIONS"}
-    host_matching = current_app.url_map.host_matching
-    has_domain = any(rule.host if host_matching else rule.subdomain for rule in rules)
-
-    if sort in ("endpoint", "rule", "domain"):
-        rules = sorted(rules, key=attrgetter(sort))
-    elif sort == "methods":
-        rules = sorted(rules, key=lambda rule: sorted(rule.methods))
-
-    headers = ["Endpoint", "Methods"]
-    if has_domain:
-        headers.append("Host" if host_matching else "Subdomain")
-    headers.append("Rule")
-
-    rows = []
-    for rule in rules:
-        row = [rule.endpoint, ", ".join(sorted(rule.methods - ignored_methods))]
-        if has_domain:
-            row.append((rule.host if host_matching else rule.subdomain) or "")
-        row.append(rule.rule)
-        rows.append(row)
-
-    rows.insert(0, headers)
-    widths = [max(len(row[i]) for row in rows) for i in range(len(headers))]
-    rows.insert(1, ["-" * w for w in widths])
-    template = "  ".join(f"{{{i}:<{w}}}" for i, w in enumerate(widths))
-
-    for row in rows:
-        click.echo(template.format(*row))
+    pass
 
 
 cli = QuartGroup(

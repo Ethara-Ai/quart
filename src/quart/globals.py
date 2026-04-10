@@ -47,13 +47,7 @@ websocket: Websocket = LocalProxy(  # type: ignore[assignment]
 
 
 def _session_lookup() -> RequestContext | WebsocketContext:
-    try:
-        return _cv_request.get()
-    except LookupError:
-        try:
-            return _cv_websocket.get()
-        except LookupError:
-            raise RuntimeError("Not within a request nor websocket context") from None
+    pass
 
 
 session: SessionMixin = LocalProxy(_session_lookup, "session")  # type: ignore[assignment]

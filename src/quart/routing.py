@@ -45,48 +45,10 @@ class QuartMap(Map):
         subdomain: str | None,
         server_name: str | None,
     ) -> MapAdapter:
-        host: str
-        if server_name is None:
-            host = request.host.lower()
-        else:
-            host = server_name.lower()
-
-        host = _normalise_host(request.scheme, host)
-
-        if subdomain is None and not self.host_matching:
-            request_host_parts = _normalise_host(
-                request.scheme, request.host.lower()
-            ).split(".")
-            config_host_parts = host.split(".")
-            offset = -len(config_host_parts)
-
-            if request_host_parts[offset:] != config_host_parts:
-                warnings.warn(
-                    f"Current server name '{request.host}' doesn't match configured"
-                    f" server name '{host}'",
-                    stacklevel=2,
-                )
-                subdomain = "<invalid>"
-            else:
-                subdomain = ".".join(filter(None, request_host_parts[:offset]))
-
-        return super().bind(
-            host,
-            request.root_path,
-            subdomain,
-            request.scheme,
-            request.method,
-            request.path,
-            request.query_string.decode(),
-        )
+        pass
 
 
 def _normalise_host(scheme: str, host: str) -> str:
     # It is not common to write port 80 or 443 for a hostname,
     # so strip it if present.
-    if scheme in {"http", "ws"} and host.endswith(":80"):
-        return host[:-3]
-    elif scheme in {"https", "wss"} and host.endswith(":443"):
-        return host[:-4]
-    else:
-        return host
+    pass

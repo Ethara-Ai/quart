@@ -14,19 +14,11 @@ if TYPE_CHECKING:
 
 
 def dumps(object_: Any, **kwargs: Any) -> str:
-    if current_app:
-        return current_app.json.dumps(object_, **kwargs)
-    else:
-        kwargs.setdefault("default", _default)
-        return json.dumps(object_, **kwargs)
+    pass
 
 
 def dump(object_: Any, fp: IO[str], **kwargs: Any) -> None:
-    if current_app:
-        current_app.json.dump(object_, fp, **kwargs)
-    else:
-        kwargs.setdefault("default", _default)
-        json.dump(object_, fp, **kwargs)
+    pass
 
 
 def loads(object_: str | bytes, **kwargs: Any) -> Any:
@@ -37,10 +29,7 @@ def loads(object_: str | bytes, **kwargs: Any) -> Any:
 
 
 def load(fp: IO[str], **kwargs: Any) -> Any:
-    if current_app:
-        return current_app.json.load(fp, **kwargs)
-    else:
-        return json.load(fp, **kwargs)
+    pass
 
 
 def jsonify(*args: Any, **kwargs: Any) -> Response:

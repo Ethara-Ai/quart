@@ -159,10 +159,7 @@ P = ParamSpec("P")
 
 
 def _make_timedelta(value: timedelta | int | None) -> timedelta | None:
-    if value is None or isinstance(value, timedelta):
-        return value
-
-    return timedelta(seconds=value)
+    pass
 
 
 class Quart(App):
@@ -372,21 +369,10 @@ class Quart(App):
         class.
 
         """
-        value = self.config["SEND_FILE_MAX_AGE_DEFAULT"]
-
-        if value is None:
-            return None
-
-        if isinstance(value, timedelta):
-            return int(value.total_seconds())
-
-        return value
-        return None
+        pass
 
     async def send_static_file(self, filename: str) -> Response:
-        if not self.has_static_folder:
-            raise RuntimeError("No static folder for this object")
-        return await send_from_directory(self.static_folder, filename)
+        pass
 
     async def open_resource(
         self,
@@ -402,10 +388,7 @@ class Quart(App):
             async with await app.open_resource(path) as file_:
                 await file_.read()
         """
-        if mode not in {"r", "rb", "rt"}:
-            raise ValueError("Files can only be opened for reading")
-
-        return async_open(os.path.join(self.root_path, path), mode)  # type: ignore
+        pass
 
     async def open_instance_resource(
         self, path: FilePath, mode: str = "rb"
@@ -419,7 +402,7 @@ class Quart(App):
             async with await app.open_instance_resource(path) as file_:
                 await file_.read()
         """
-        return async_open(self.instance_path / file_path_to_path(path), mode)  # type: ignore
+        pass
 
     def create_jinja_environment(self) -> Environment:  # type: ignore
         """Create and return the jinja environment.
@@ -428,24 +411,7 @@ class Quart(App):
         :attr:`jinja_options` and configuration settings. The
         environment will include the Quart globals by default.
         """
-        options = dict(self.jinja_options)
-        if "autoescape" not in options:
-            options["autoescape"] = self.select_jinja_autoescape
-        if "auto_reload" not in options:
-            options["auto_reload"] = self.config["TEMPLATES_AUTO_RELOAD"]
-        jinja_env = self.jinja_environment(self, **options)
-        jinja_env.globals.update(
-            {
-                "config": self.config,
-                "g": g,
-                "get_flashed_messages": get_flashed_messages,
-                "request": request,
-                "session": session,
-                "url_for": self.url_for,
-            }
-        )
-        jinja_env.policies["json.dumps_function"] = self.json.dumps
-        return jinja_env
+        pass
 
     async def update_template_context(self, context: dict) -> None:
         """Update the provided template context.
@@ -495,8 +461,7 @@ class Quart(App):
         Arguments:
             func: The function itself.
         """
-        self.before_serving_funcs.append(func)
-        return func
+        pass
 
     @setupmethod
     def while_serving(
@@ -522,8 +487,7 @@ class Quart(App):
             func: The function itself.
 
         """
-        self.while_serving_gens.append(func())
-        return func
+        pass
 
     @setupmethod
     def after_serving(
@@ -549,8 +513,7 @@ class Quart(App):
         Arguments:
             func: The function itself.
         """
-        self.after_serving_funcs.append(func)
-        return func
+        pass
 
     def create_url_adapter(
         self, request: BaseRequestWebsocket | None
@@ -560,21 +523,7 @@ class Quart(App):
         This will create the adapter based on the request if present
         otherwise the app configuration.
         """
-        if request is not None:
-            subdomain = (
-                (self.url_map.default_subdomain or None)
-                if not self.subdomain_matching
-                else None
-            )
-
-            return self.url_map.bind_to_request(  # type: ignore[attr-defined]
-                request, subdomain, self.config["SERVER_NAME"]
-            )
-
-        if self.config["SERVER_NAME"] is not None:
-            scheme = "https" if self.config["PREFER_SECURE_URLS"] else "http"
-            return self.url_map.bind(self.config["SERVER_NAME"], url_scheme=scheme)
-        return None
+        pass
 
     def websocket(
         self,
@@ -615,18 +564,7 @@ class Quart(App):
             strict_slashes: Strictly match the trailing slash present in the
                 path. Will redirect a leaf (no slash) to a branch (with slash).
         """
-
-        def decorator(func: T_websocket) -> T_websocket:
-            endpoint = options.pop("endpoint", None)
-            self.add_websocket(
-                rule,
-                endpoint,
-                func,
-                **options,
-            )
-            return func
-
-        return decorator
+        pass
 
     def add_websocket(
         self,
@@ -669,14 +607,7 @@ class Quart(App):
             strict_slashes: Strictly match the trailing slash present in the
                 path. Will redirect a leaf (no slash) to a branch (with slash).
         """
-        return self.add_url_rule(
-            rule,
-            endpoint,
-            view_func,
-            methods={"GET"},
-            websocket=True,
-            **options,
-        )
+        pass
 
     def url_for(
         self,
@@ -703,67 +634,7 @@ class Quart(App):
             values: The values to build into the URL, as specified in
                 the endpoint rule.
         """
-
-        app_context = _cv_app.get(None)
-        request_context = _cv_request.get(None)
-        websocket_context = _cv_websocket.get(None)
-
-        if request_context is not None:
-            url_adapter = request_context.url_adapter
-            if endpoint.startswith("."):
-                if request.blueprint is not None:
-                    endpoint = request.blueprint + endpoint
-                else:
-                    endpoint = endpoint[1:]
-            if _external is None:
-                _external = _scheme is not None
-        elif websocket_context is not None:
-            url_adapter = websocket_context.url_adapter
-            if endpoint.startswith("."):
-                if websocket.blueprint is not None:
-                    endpoint = websocket.blueprint + endpoint
-                else:
-                    endpoint = endpoint[1:]
-            if _external is None:
-                _external = _scheme is not None
-        elif app_context is not None:
-            url_adapter = app_context.url_adapter
-            if _external is None:
-                _external = True
-        else:
-            url_adapter = self.create_url_adapter(None)
-            if _external is None:
-                _external = True
-
-        if url_adapter is None:
-            raise RuntimeError(
-                "Unable to create a url adapter, try setting the SERVER_NAME"
-                " config variable."
-            )
-        if _scheme is not None and not _external:
-            raise ValueError("External must be True for scheme usage")
-
-        self.inject_url_defaults(endpoint, values)
-
-        old_scheme = None
-        if _scheme is not None:
-            old_scheme = url_adapter.url_scheme
-            url_adapter.url_scheme = _scheme
-
-        try:
-            url = url_adapter.build(
-                endpoint, values, method=_method, force_external=_external
-            )
-        except BuildError as error:
-            return self.handle_url_build_error(error, endpoint, values)
-        finally:
-            if old_scheme is not None:
-                url_adapter.url_scheme = old_scheme
-
-        if _anchor is not None:
-            quoted_anchor = quote(_anchor, safe="%!#$&'()*+,/:;=?@")
-            url = f"{url}#{quoted_anchor}"
-        return url
+        pass
 
     def make_shell_context(self) -> dict:
         """Create a context for interactive shell usage.
@@ -771,10 +642,7 @@ class Quart(App):
         The :attr:`shell_context_processors` can be used to add
         additional context.
         """
-        context = {"app": self, "g": g}
-        for processor in self.shell_context_processors:
-            context.update(processor())
-        return context
+        pass
 
     def run(
         self,
@@ -829,7 +697,7 @@ class Quart(App):
         shutdown_event = asyncio.Event()
 
         def _signal_handler(*_: Any) -> None:
-            shutdown_event.set()
+            pass
 
         for signal_name in {"SIGINT", "SIGTERM", "SIGBREAK"}:
             if hasattr(signal, signal_name):
@@ -933,11 +801,11 @@ class Quart(App):
         self, use_cookies: bool = True, **kwargs: Any
     ) -> TestClientProtocol:
         """Creates and returns a test client."""
-        return self.test_client_class(self, use_cookies=use_cookies, **kwargs)
+        pass
 
     def test_cli_runner(self, **kwargs: Any) -> QuartCliRunner:
         """Creates and returns a CLI test runner."""
-        return self.test_cli_runner_class(self, **kwargs)
+        pass
 
     @setupmethod
     def before_websocket(
@@ -960,8 +828,7 @@ class Quart(App):
         Arguments:
             func: The before websocket function itself.
         """
-        self.before_websocket_funcs[None].append(func)
-        return func
+        pass
 
     @setupmethod
     def after_websocket(
@@ -984,8 +851,7 @@ class Quart(App):
         Arguments:
             func: The after websocket function itself.
         """
-        self.after_websocket_funcs[None].append(func)
-        return func
+        pass
 
     @setupmethod
     def teardown_websocket(
@@ -1004,8 +870,7 @@ class Quart(App):
         Arguments:
             func: The teardown websocket function itself.
         """
-        self.teardown_websocket_funcs[None].append(func)
-        return func
+        pass
 
     async def handle_http_exception(
         self, error: HTTPException
@@ -1015,23 +880,7 @@ class Quart(App):
         This will attempt to find a handler for the error and if fails
         will fall back to the error response.
         """
-        if error.code is None:
-            return error
-
-        if isinstance(error, RoutingException):
-            return error
-
-        blueprints = []
-        if has_request_context():
-            blueprints = request.blueprints
-        elif has_websocket_context():
-            blueprints = websocket.blueprints
-
-        handler = self._find_error_handler(error, blueprints)
-        if handler is None:
-            return error
-        else:
-            return await self.ensure_async(handler)(error)  # type: ignore[return-value]
+        pass
 
     async def handle_user_exception(
         self, error: Exception
@@ -1042,24 +891,7 @@ class Quart(App):
         :meth:`handle_http_exception`, then attempt to handle the
         error. If it cannot it should reraise the error.
         """
-        if isinstance(error, BadRequestKeyError) and (
-            self.debug or self.config["TRAP_BAD_REQUEST_ERRORS"]
-        ):
-            error.show_exception = True
-
-        if isinstance(error, HTTPException) and not self.trap_http_exception(error):
-            return await self.handle_http_exception(error)
-
-        blueprints = []
-        if has_request_context():
-            blueprints = request.blueprints
-        elif has_websocket_context():
-            blueprints = websocket.blueprints
-
-        handler = self._find_error_handler(error, blueprints)
-        if handler is None:
-            raise error
-        return await self.ensure_async(handler)(error)  # type: ignore[return-value]
+        pass
 
     async def handle_exception(self, error: Exception) -> ResponseTypes:
         """Handle an uncaught exception.
@@ -1067,34 +899,7 @@ class Quart(App):
         By default this switches the error response to a 500 internal
         server error.
         """
-        exc_info = sys.exc_info()
-        await got_request_exception.send_async(
-            self,
-            _sync_wrapper=self.ensure_async,  # type: ignore[arg-type]
-            exception=error,
-        )
-        propagate = self.config["PROPAGATE_EXCEPTIONS"]
-
-        if propagate is None:
-            propagate = self.testing or self.debug
-
-        if propagate:
-            # Re-raise if called with an active exception, otherwise
-            # raise the passed in exception.
-            if exc_info[1] is error:
-                raise
-
-            raise error
-
-        self.log_exception(exc_info)
-        server_error: InternalServerError | ResponseReturnValue
-        server_error = InternalServerError(original_exception=error)
-        handler = self._find_error_handler(server_error, request.blueprints)
-
-        if handler is not None:
-            server_error = await self.ensure_async(handler)(server_error)  # type: ignore[assignment]
-
-        return await self.finalize_request(server_error, from_error_handler=True)
+        pass
 
     async def handle_websocket_exception(
         self, error: Exception
@@ -1103,34 +908,7 @@ class Quart(App):
 
         By default this logs the exception and then re-raises it.
         """
-        exc_info = sys.exc_info()
-        await got_websocket_exception.send_async(
-            self,
-            _sync_wrapper=self.ensure_async,  # type: ignore[arg-type]
-            exception=error,
-        )
-        propagate = self.config["PROPAGATE_EXCEPTIONS"]
-
-        if propagate is None:
-            propagate = self.testing or self.debug
-
-        if propagate:
-            # Re-raise if called with an active exception, otherwise
-            # raise the passed in exception.
-            if exc_info[1] is error:
-                raise
-
-            raise error
-
-        self.log_exception(exc_info)
-        server_error: InternalServerError | ResponseReturnValue
-        server_error = InternalServerError(original_exception=error)
-        handler = self._find_error_handler(server_error, websocket.blueprints)
-
-        if handler is not None:
-            server_error = await self.ensure_async(handler)(server_error)  # type: ignore[assignment]
-
-        return await self.finalize_websocket(server_error, from_error_handler=True)
+        pass
 
     def log_exception(
         self,
@@ -1142,19 +920,7 @@ class Quart(App):
 
         By default this is only invoked for unhandled exceptions.
         """
-        if has_request_context():
-            request_ = request_ctx.request
-            self.logger.error(
-                f"Exception on request {request_.method} {request_.path}",
-                exc_info=exception_info,
-            )
-        elif has_websocket_context():
-            websocket_ = websocket_ctx.websocket
-            self.logger.error(
-                f"Exception on websocket {websocket_.path}", exc_info=exception_info
-            )
-        else:
-            self.logger.error("Exception", exc_info=exception_info)
+        pass
 
     @overload
     def ensure_async(
@@ -1274,7 +1040,7 @@ class Quart(App):
         Arguments:
             request: A request to build a context around.
         """
-        return RequestContext(self, request)
+        pass
 
     def websocket_context(self, websocket: Websocket) -> WebsocketContext:
         """Create and return a websocket context.
@@ -1290,10 +1056,10 @@ class Quart(App):
         Arguments:
             websocket: A websocket to build a context around.
         """
-        return WebsocketContext(self, websocket)
+        pass
 
     def test_app(self) -> TestAppProtocol:
-        return self.test_app_class(self)
+        pass
 
     def test_request_context(
         self,
@@ -1332,68 +1098,17 @@ class Quart(App):
                 query_string can be determined from the path.
             scheme: Scheme for the request, default http.
         """
-        headers, path, query_string_bytes = make_test_headers_path_and_query_string(
-            self,
-            path,
-            headers,
-            query_string,
-            auth,
-            subdomain,
-        )
-        request_body, body_headers = make_test_body_with_headers(
-            data=data, form=form, json=json
-        )
-        headers.update(**body_headers)
-        scope = make_test_scope(
-            "http",
-            path,
-            method,
-            headers,
-            query_string_bytes,
-            scheme,
-            root_path,
-            http_version,
-            scope_base,
-        )
-        request = self.request_class(
-            method,
-            scheme,
-            path,
-            query_string_bytes,
-            headers,
-            root_path,
-            http_version,
-            send_push_promise=send_push_promise,
-            scope=scope,
-        )
-        request.body.set_result(request_body)
-        return self.request_context(request)
+        pass
 
     def add_background_task(self, func: Callable, *args: Any, **kwargs: Any) -> None:
-        async def _wrapper() -> None:
-            try:
-                async with self.app_context():
-                    await self.ensure_async(func)(*args, **kwargs)
-            except Exception as error:
-                await self.handle_background_exception(error)
-
-        task = asyncio.get_event_loop().create_task(_wrapper())
-        self.background_tasks.add(task)
-        task.add_done_callback(self.background_tasks.discard)
+        pass
 
     async def handle_background_exception(self, error: Exception) -> None:
-        await got_background_exception.send_async(
-            self,
-            _sync_wrapper=self.ensure_async,  # type: ignore[arg-type]
-            exception=error,
-        )
-
-        self.log_exception(sys.exc_info())
+        pass
 
     async def make_default_options_response(self) -> Response:
         """This is the default route function for OPTIONS requests."""
-        methods = request_ctx.url_adapter.allowed_methods()
-        return self.response_class("", headers={"Allow": ", ".join(methods)})
+        pass
 
     async def make_response(
         self, result: ResponseReturnValue | HTTPException
@@ -1407,82 +1122,13 @@ class Quart(App):
 
         A ResponseValue is either a Response object (or subclass) or a str.
         """
-        headers: HeadersValue | None = None
-        status: StatusCode | None = None
-        if isinstance(result, tuple):
-            if len(result) == 3:
-                value, status, headers = result
-            elif len(result) == 2:
-                value, status_or_headers = result
-
-                if isinstance(status_or_headers, (Headers, dict, list)):
-                    headers = status_or_headers
-                    status = None
-                elif status_or_headers is not None:
-                    status = status_or_headers  # type: ignore[assignment]
-            else:
-                raise TypeError(
-                    """The response value returned must be either (body, status), (body,
-                    headers), or (body, status, headers)"""
-                )
-        else:
-            value = result  # type: ignore[assignment]
-
-        if value is None:
-            raise TypeError(
-                "The response value returned by the view function cannot be None"
-            )
-
-        response: ResponseTypes
-        if isinstance(value, HTTPException):
-            response = value.get_response()  # type: ignore
-        elif not isinstance(value, (Response, WerkzeugResponse)):
-            if (
-                isinstance(value, (str, bytes, bytearray))
-                or isgenerator(value)
-                or isasyncgen(value)
-            ):
-                response = self.response_class(value)
-            elif isinstance(value, (list, dict)):
-                response = self.json.response(value)  # type: ignore[assignment]
-            else:
-                raise TypeError(
-                    f"The response value type ({type(value).__name__}) is not valid"
-                )
-        else:
-            response = value
-
-        if status is not None:
-            response.status_code = int(status)
-
-        if headers is not None:
-            response.headers.update(headers)
-
-        return response
+        pass
 
     async def handle_request(self, request: Request) -> ResponseTypes:
-        async with self.request_context(request) as request_context:
-            try:
-                return await self.full_dispatch_request(request_context)
-            except asyncio.CancelledError:
-                raise  # CancelledErrors should be handled by serving code.
-            except Exception as error:
-                return await self.handle_exception(error)
-            finally:
-                if request.scope.get("_quart._preserve_context", False):
-                    self._preserved_context = request_context.copy()
+        pass
 
     async def handle_websocket(self, websocket: Websocket) -> ResponseTypes | None:
-        async with self.websocket_context(websocket) as websocket_context:
-            try:
-                return await self.full_dispatch_websocket(websocket_context)
-            except asyncio.CancelledError:
-                raise  # CancelledErrors should be handled by serving code.
-            except Exception as error:
-                return await self.handle_websocket_exception(error)
-            finally:
-                if websocket.scope.get("_quart._preserve_context", False):
-                    self._preserved_context = websocket_context.copy()
+        pass
 
     async def full_dispatch_request(
         self, request_context: RequestContext | None = None
@@ -1493,16 +1139,7 @@ class Quart(App):
             request_context: The request context, optional as Flask
                 omits this argument.
         """
-        try:
-            await request_started.send_async(self, _sync_wrapper=self.ensure_async)  # type: ignore
-
-            result: ResponseReturnValue | HTTPException | None
-            result = await self.preprocess_request(request_context)
-            if result is None:
-                result = await self.dispatch_request(request_context)
-        except Exception as error:
-            result = await self.handle_user_exception(error)
-        return await self.finalize_request(result, request_context)
+        pass
 
     async def full_dispatch_websocket(
         self, websocket_context: WebsocketContext | None = None
@@ -1513,19 +1150,7 @@ class Quart(App):
             websocket_context: The websocket context, optional to match
                 the Flask convention.
         """
-        try:
-            await websocket_started.send_async(
-                self,
-                _sync_wrapper=self.ensure_async,  # type: ignore
-            )
-
-            result: ResponseReturnValue | HTTPException | None
-            result = await self.preprocess_websocket(websocket_context)
-            if result is None:
-                result = await self.dispatch_websocket(websocket_context)
-        except Exception as error:
-            result = await self.handle_user_exception(error)
-        return await self.finalize_websocket(result, websocket_context)
+        pass
 
     async def preprocess_request(
         self, request_context: RequestContext | None = None
@@ -1536,19 +1161,7 @@ class Quart(App):
             request_context: The request context, optional as Flask
                 omits this argument.
         """
-        names = [None, *reversed((request_context or request_ctx).request.blueprints)]
-
-        for name in names:
-            for processor in self.url_value_preprocessors[name]:
-                processor(request.endpoint, request.view_args)
-
-        for name in names:
-            for function in self.before_request_funcs[name]:
-                result = await self.ensure_async(function)()
-                if result is not None:
-                    return result  # type: ignore[return-value]
-
-        return None
+        pass
 
     async def preprocess_websocket(
         self, websocket_context: WebsocketContext | None = None
@@ -1559,22 +1172,7 @@ class Quart(App):
             websocket_context: The websocket context, optional as Flask
                 omits this argument.
         """
-        names = [
-            None,
-            *reversed((websocket_context or websocket_ctx).websocket.blueprints),
-        ]
-
-        for name in names:
-            for processor in self.url_value_preprocessors[name]:
-                processor(request.endpoint, request.view_args)
-
-        for name in names:
-            for function in self.before_websocket_funcs[name]:
-                result = await self.ensure_async(function)()
-                if result is not None:
-                    return result  # type: ignore[return-value]
-
-        return None
+        pass
 
     def raise_routing_exception(self, request: BaseRequestWebsocket) -> NoReturn:
         raise request.routing_exception
@@ -1588,15 +1186,7 @@ class Quart(App):
             request_context: The request context, optional as Flask
                 omits this argument.
         """
-        request_ = (request_context or request_ctx).request
-        if request_.routing_exception is not None:
-            self.raise_routing_exception(request_)
-
-        if request_.method == "OPTIONS" and request_.url_rule.provide_automatic_options:
-            return await self.make_default_options_response()
-
-        handler = self.view_functions[request_.url_rule.endpoint]
-        return await self.ensure_async(handler)(**request_.view_args)  # type: ignore[return-value]
+        pass
 
     async def dispatch_websocket(
         self, websocket_context: WebsocketContext | None = None
@@ -1607,12 +1197,7 @@ class Quart(App):
             websocket_context: The websocket context, optional to match
                 the Flask convention.
         """
-        websocket_ = (websocket_context or websocket_ctx).websocket
-        if websocket_.routing_exception is not None:
-            self.raise_routing_exception(websocket_)
-
-        handler = self.view_functions[websocket_.url_rule.endpoint]
-        return await self.ensure_async(handler)(**websocket_.view_args)  # type: ignore[return-value]
+        pass
 
     async def finalize_request(
         self,
@@ -1627,19 +1212,7 @@ class Quart(App):
             request_context: The request context, optional as Flask
                 omits this argument.
         """
-        response = await self.make_response(result)
-        try:
-            response = await self.process_response(response, request_context)
-            await request_finished.send_async(
-                self,
-                _sync_wrapper=self.ensure_async,  # type: ignore[arg-type]
-                response=response,
-            )
-        except Exception:
-            if not from_error_handler:
-                raise
-            self.logger.exception("Request finalizing errored")
-        return response
+        pass
 
     async def finalize_websocket(
         self,
@@ -1654,22 +1227,7 @@ class Quart(App):
             websocket_context: The websocket context, optional as Flask
                 omits this argument.
         """
-        if result is not None:
-            response = await self.make_response(result)
-        else:
-            response = None
-        try:
-            response = await self.postprocess_websocket(response, websocket_context)
-            await websocket_finished.send_async(
-                self,
-                _sync_wrapper=self.ensure_async,  # type: ignore[arg-type]
-                response=response,
-            )
-        except Exception:
-            if not from_error_handler:
-                raise
-            self.logger.exception("Request finalizing errored")
-        return response
+        pass
 
     async def process_response(
         self,
@@ -1683,21 +1241,7 @@ class Quart(App):
             request_context: The request context, optional as Flask
                 omits this argument.
         """
-        names = [*(request_context or request_ctx).request.blueprints, None]
-
-        for function in (request_context or request_ctx)._after_request_functions:
-            response = await self.ensure_async(function)(response)  # type: ignore[assignment]
-
-        for name in names:
-            for function in reversed(self.after_request_funcs[name]):
-                response = await self.ensure_async(function)(response)
-
-        session_ = (request_context or request_ctx).session
-        if not self.session_interface.is_null_session(session_):
-            await self.ensure_async(self.session_interface.save_session)(
-                self, session_, response
-            )
-        return response
+        pass
 
     async def postprocess_websocket(
         self,
@@ -1711,19 +1255,7 @@ class Quart(App):
             websocket_context: The websocket context, optional as Flask
                 omits this argument.
         """
-        names = [*(websocket_context or websocket_ctx).websocket.blueprints, None]
-
-        for function in (websocket_context or websocket_ctx)._after_websocket_functions:
-            response = await self.ensure_async(function)(response)  # type: ignore[assignment]
-
-        for name in names:
-            for function in reversed(self.after_websocket_funcs[name]):
-                response = await self.ensure_async(function)(response)  # type: ignore[assignment]
-
-        session_ = (websocket_context or websocket_ctx).session
-        if not self.session_interface.is_null_session(session_):
-            await self.session_interface.save_session(self, session_, response)
-        return response
+        pass
 
     async def __call__(
         self, scope: Scope, receive: ASGIReceiveCallable, send: ASGISendCallable
@@ -1751,63 +1283,13 @@ class Quart(App):
             app.asgi_app = middleware(app.asgi_app)
 
         """
-        asgi_handler: ASGIHTTPProtocol | ASGILifespanProtocol | ASGIWebsocketProtocol
-        if scope["type"] == "http":
-            asgi_handler = self.asgi_http_class(self, scope)
-        elif scope["type"] == "websocket":
-            asgi_handler = self.asgi_websocket_class(self, scope)
-        elif scope["type"] == "lifespan":
-            asgi_handler = self.asgi_lifespan_class(self, scope)
-        else:
-            raise RuntimeError("ASGI Scope type is unknown")
-        await asgi_handler(receive, send)
+        pass
 
     async def startup(self) -> None:
-        self.shutdown_event = self.event_class()
-        try:
-            async with self.app_context():
-                for func in self.before_serving_funcs:
-                    await self.ensure_async(func)()
-                for gen in self.while_serving_gens:
-                    await gen.__anext__()
-        except Exception as error:
-            await got_serving_exception.send_async(
-                self,
-                _sync_wrapper=self.ensure_async,  # type: ignore[arg-type]
-                exception=error,
-            )
-            self.log_exception(sys.exc_info())
-            raise
+        pass
 
     async def shutdown(self) -> None:
-        self.shutdown_event.set()
-        try:
-            await asyncio.wait_for(
-                asyncio.gather(*self.background_tasks),
-                timeout=self.config["BACKGROUND_TASK_SHUTDOWN_TIMEOUT"],
-            )
-        except asyncio.TimeoutError:
-            await cancel_tasks(self.background_tasks)
-
-        try:
-            async with self.app_context():
-                for func in self.after_serving_funcs:
-                    await self.ensure_async(func)()
-                for gen in self.while_serving_gens:
-                    try:
-                        await gen.__anext__()
-                    except StopAsyncIteration:
-                        pass
-                    else:
-                        raise RuntimeError("While serving generator didn't terminate")
-        except Exception as error:
-            await got_serving_exception.send_async(
-                self,
-                _sync_wrapper=self.ensure_async,  # type: ignore[arg-type]
-                exception=error,
-            )
-            self.log_exception(sys.exc_info())
-            raise
+        pass
 
 
 def _cancel_all_tasks(loop: asyncio.AbstractEventLoop) -> None:

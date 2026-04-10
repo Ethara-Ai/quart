@@ -62,31 +62,7 @@ class View:
 
     @classmethod
     def as_view(cls, name: str, *class_args: Any, **class_kwargs: Any) -> RouteCallable:
-        if cls.init_every_request:
-
-            async def view(**kwargs: Any) -> ResponseReturnValue:
-                self = view.view_class(*class_args, **class_kwargs)  # type: ignore
-                return await current_app.ensure_async(self.dispatch_request)(**kwargs)
-
-        else:
-            self = cls(*class_args, **class_kwargs)
-
-            async def view(**kwargs: Any) -> ResponseReturnValue:
-                return await current_app.ensure_async(self.dispatch_request)(**kwargs)
-
-        if cls.decorators:
-            view.__name__ = name
-            view.__module__ = cls.__module__
-            for decorator in cls.decorators:
-                view = decorator(view)
-
-        view.view_class: type[View] = cls  # type: ignore
-        view.__name__ = name
-        view.__doc__ = cls.__doc__
-        view.__module__ = cls.__module__
-        view.methods = cls.methods  # type: ignore
-        view.provide_automatic_options = cls.provide_automatic_options  # type: ignore
-        return view
+        pass
 
 
 class MethodView(View):
@@ -126,9 +102,4 @@ class MethodView(View):
                 cls.methods = methods
 
     async def dispatch_request(self, **kwargs: Any) -> ResponseReturnValue:
-        handler = getattr(self, request.method.lower(), None)
-
-        if handler is None and request.method == "HEAD":
-            handler = getattr(self, "get", None)
-
-        return await current_app.ensure_async(handler)(**kwargs)
+        pass

@@ -53,9 +53,7 @@ async def render_template(
             possible template names.
         context: The variables to pass to the template.
     """
-    await current_app.update_template_context(context)
-    template = current_app.jinja_env.get_or_select_template(template_name_or_list)  # type: ignore
-    return await _render(template, context, current_app._get_current_object())  # type: ignore
+    pass
 
 
 async def render_template_string(source: str, **context: Any) -> str:
@@ -88,13 +86,7 @@ async def _render(template: Template, context: dict, app: Quart) -> str:
 
 
 async def _default_template_ctx_processor() -> dict[str, Any]:
-    context = {}
-    if has_app_context():
-        context["g"] = app_ctx.g
-    if has_request_context():
-        context["request"] = request_ctx.request
-        context["session"] = request_ctx.session
-    return context
+    pass
 
 
 async def stream_template(
@@ -110,9 +102,7 @@ async def stream_template(
             list is given, the first name to exist will be rendered.
         context: The variables to make available in the template.
     """
-    await current_app.update_template_context(context)
-    template = current_app.jinja_env.get_or_select_template(template_name_or_list)
-    return await _stream(current_app._get_current_object(), template, context)  # type: ignore
+    pass
 
 
 async def stream_template_string(source: str, **context: Any) -> AsyncIterator[str]:
@@ -125,33 +115,10 @@ async def stream_template_string(source: str, **context: Any) -> AsyncIterator[s
         source: The source code of the template to render.
         context: The variables to make available in the template.
     """
-    await current_app.update_template_context(context)
-    template = current_app.jinja_env.from_string(source)
-    return await _stream(current_app._get_current_object(), template, context)  # type: ignore
+    pass
 
 
 async def _stream(
     app: Quart, template: Template, context: dict[str, Any]
 ) -> AsyncIterator[str]:
-    await before_render_template.send_async(
-        app,
-        _sync_wrapper=app.ensure_async,  # type: ignore[arg-type]
-        template=template,
-        context=context,
-    )
-
-    async def generate() -> AsyncIterator[str]:
-        async for chunk in template.generate_async(context):
-            yield chunk
-        await template_rendered.send_async(
-            app,
-            _sync_wrapper=app.ensure_async,  # type: ignore[arg-type]
-            template=template,
-            context=context,
-        )
-
-    # If a request context is active, keep it while generating.
-    if has_request_context():
-        return stream_with_context(generate)()
-    else:
-        return generate()
+    pass

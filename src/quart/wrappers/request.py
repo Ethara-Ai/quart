@@ -119,8 +119,7 @@ class Body:
 
     def set_result(self, data: bytes) -> None:
         """Convenience method, mainly for testing."""
-        self.append(data)
-        self.set_complete()
+        pass
 
     def clear(self) -> None:
         self._data.clear()
@@ -195,45 +194,27 @@ class Request(BaseRequestWebsocket):
 
     @property
     def max_content_length(self) -> int | None:
-        if self._max_content_length is not None:
-            return self._max_content_length
-
-        if current_app:
-            return current_app.config["MAX_CONTENT_LENGTH"]
-
-        return None
+        pass
 
     @max_content_length.setter
     def max_content_length(self, value: int | None) -> None:
-        self._max_content_length = value
+        pass
 
     @property
     def max_form_memory_size(self) -> int | None:
-        if self._max_form_memory_size is not None:
-            return self._max_form_memory_size
-
-        if current_app:
-            return current_app.config["MAX_FORM_MEMORY_SIZE"]
-
-        return None
+        pass
 
     @max_form_memory_size.setter
     def max_form_memory_size(self, value: int | None) -> None:
-        self._max_form_memory_size = value
+        pass
 
     @property
     def max_form_parts(self) -> int | None:
-        if self._max_form_parts is not None:
-            return self._max_form_parts
-
-        if current_app:
-            return current_app.config["MAX_FORM_PARTS"]
-
-        return None
+        pass
 
     @max_form_parts.setter
     def max_form_parts(self, value: int | None) -> None:
-        self._max_form_parts = value
+        pass
 
     @property
     async def stream(self) -> NoReturn:
@@ -241,7 +222,7 @@ class Request(BaseRequestWebsocket):
 
     @property
     async def data(self) -> bytes:
-        return await self.get_data(as_text=False, parse_form_data=True)  # type: ignore
+        pass
 
     @overload
     async def get_data(
@@ -313,8 +294,7 @@ class Request(BaseRequestWebsocket):
 
         Note file data is present in the :attr:`files`.
         """
-        await self._load_form_data()
-        return self._form
+        pass
 
     @property
     async def files(self) -> MultiDict[str, FileStorage]:
@@ -324,8 +304,7 @@ class Request(BaseRequestWebsocket):
         mimetype was ``enctype="multipart/form-data"`` and the method
         POST, PUT, or PATCH.
         """
-        await self._load_form_data()
-        return self._files
+        pass
 
     def make_form_data_parser(self) -> FormDataParser:
         return self.form_data_parser_class(
@@ -354,7 +333,7 @@ class Request(BaseRequestWebsocket):
 
     @property
     async def json(self) -> Any:
-        return await self.get_json()
+        pass
 
     async def get_json(
         self, force: bool = False, silent: bool = False, cache: bool = True
@@ -404,11 +383,7 @@ class Request(BaseRequestWebsocket):
         raise BadRequest()
 
     async def send_push_promise(self, path: str) -> None:
-        headers = Headers()
-        for name in SERVER_PUSH_HEADERS_TO_COPY:
-            for value in self.headers.getlist(name):
-                headers.add(name, value)
-        await self._send_push_promise(path, headers)
+        pass
 
     async def close(self) -> None:
         for _key, value in iter_multi_items(self._files or ()):

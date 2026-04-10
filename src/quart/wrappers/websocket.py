@@ -53,36 +53,22 @@ class Websocket(BaseRequestWebsocket):
 
     @property
     def requested_subprotocols(self) -> list[str]:
-        return self._subprotocols
+        pass
 
     async def receive(self) -> AnyStr:
-        await self.accept()
-        return await self._receive()
+        pass
 
     async def send(self, data: AnyStr) -> None:
         # Must allow for the event loop to act if the user has say
         # setup a tight loop sending data over a websocket (as in the
         # example). So yield via the sleep.
-        await asyncio.sleep(0)
-        await self.accept()
-        await self._send(data)
+        pass
 
     async def receive_json(self) -> Any:
-        data = await self.receive()
-        return self.json_module.loads(data)
+        pass
 
     async def send_json(self, *args: Any, **kwargs: Any) -> None:
-        if args and kwargs:
-            raise TypeError(
-                "jsonify() behavior undefined when passed both args and kwargs"
-            )
-        elif len(args) == 1:
-            data = args[0]
-        else:
-            data = args or kwargs
-
-        raw = self.json_module.dumps(data)
-        await self.send(raw)
+        pass
 
     async def accept(
         self, headers: dict | Headers | None = None, subprotocol: str | None = None
@@ -94,11 +80,7 @@ class Websocket(BaseRequestWebsocket):
                 response.
             subprotocol: The chosen subprotocol, optional.
         """
-        if headers is None:
-            headers_ = Headers()
-        else:
-            headers_ = Headers(headers)
-        await self._accept(headers_, subprotocol)
+        pass
 
     async def close(self, code: int, reason: str = "") -> None:
         await self._close(code, reason)

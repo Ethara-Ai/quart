@@ -79,10 +79,7 @@ class BaseRequestWebsocket(SansIORequest):
         This can be None if the request has not been matched with a
         rule.
         """
-        if self.url_rule is not None:
-            return self.url_rule.endpoint
-        else:
-            return None
+        pass
 
     @property
     def blueprint(self) -> str | None:
@@ -91,10 +88,7 @@ class BaseRequestWebsocket(SansIORequest):
         This can be None if the request has not been matched or the
         endpoint is not in a blueprint.
         """
-        if self.endpoint is not None and "." in self.endpoint:
-            return self.endpoint.rsplit(".", 1)[0]
-        else:
-            return None
+        pass
 
     @property
     def blueprints(self) -> list[str]:
@@ -102,18 +96,12 @@ class BaseRequestWebsocket(SansIORequest):
         The returned list is ordered from the current blueprint,
         upwards through parent blueprints.
         """
-        # Avoid circular import
-        from ..helpers import _split_blueprint_path
-
-        if self.blueprint is not None:
-            return _split_blueprint_path(self.blueprint)
-        else:
-            return []
+        pass
 
     @property
     def script_root(self) -> str:
-        return self.root_path
+        pass
 
     @property
     def url_root(self) -> str:
-        return self.root_url
+        pass

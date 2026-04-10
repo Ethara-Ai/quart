@@ -91,20 +91,7 @@ class FormDataParser:
         content_length: int | None,
         options: dict[str, str],
     ) -> tuple[MultiDict, MultiDict]:
-        parser = MultiPartParser(
-            cls=self.cls,
-            file_storage_cls=self.file_storage_class,
-            max_content_length=self.max_content_length,
-            max_form_memory_size=self.max_form_memory_size,
-            max_form_parts=self.max_form_parts,
-            stream_factory=self.stream_factory,
-        )
-        boundary = options.get("boundary", "").encode("ascii")
-
-        if not boundary:
-            raise ValueError("Missing boundary")
-
-        return await parser.parse(body, boundary, content_length)
+        pass
 
     async def _parse_urlencoded(
         self,
@@ -113,11 +100,7 @@ class FormDataParser:
         content_length: int | None,
         options: dict[str, str],
     ) -> tuple[MultiDict, MultiDict]:
-        form = parse_qsl(
-            (await body).decode(),
-            keep_blank_values=True,
-        )
-        return self.cls(form), self.cls()
+        pass
 
     parse_functions: dict[str, ParserFunc] = {
         "multipart/form-data": _parse_multipart,

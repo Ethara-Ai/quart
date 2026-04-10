@@ -31,35 +31,17 @@ class LocalQueueHandler(QueueHandler):
     """
 
     def prepare(self, record: LogRecord) -> LogRecord:
-        return record
+        pass
 
 
 def _setup_logging_queue(*handlers: Handler) -> QueueHandler:
     """Create a new LocalQueueHandler and start an associated QueueListener."""
-    queue: Queue = Queue()
-    queue_handler = LocalQueueHandler(queue)
-
-    serving_listener = QueueListener(queue, *handlers, respect_handler_level=True)
-    serving_listener.start()
-
-    return queue_handler
+    pass
 
 
 def has_level_handler(logger: Logger) -> bool:
     """Check if the logger already has a handler"""
-    level = logger.getEffectiveLevel()
-    current = logger
-
-    while current:
-        if any(handler.level <= level for handler in current.handlers):
-            return True
-
-        if not current.propagate:
-            break
-
-        current = current.parent
-
-    return False
+    pass
 
 
 def create_logger(app: Quart) -> Logger:
@@ -68,13 +50,4 @@ def create_logger(app: Quart) -> Logger:
     This creates a logger named quart.app that has a log level based
     on the app configuration.
     """
-    logger = getLogger(app.name)
-
-    if app.debug and logger.level == NOTSET:
-        logger.setLevel(DEBUG)
-
-    if not has_level_handler(logger):
-        queue_handler = _setup_logging_queue(default_handler)
-        logger.addHandler(queue_handler)
-
-    return logger
+    pass

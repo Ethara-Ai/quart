@@ -40,40 +40,39 @@ class SessionInterface:
         This is used in replacement of an actual session if sessions
         are not configured or active.
         """
-        return self.null_session_class()
+        pass
 
     def is_null_session(self, instance: object) -> bool:
         """Returns True is the instance is a null session."""
-        return isinstance(instance, self.null_session_class)
+        pass
 
     def get_cookie_name(self, app: Quart) -> str:
         """Helper method to return the Cookie Name for the App."""
-        return app.config["SESSION_COOKIE_NAME"]
+        pass
 
     def get_cookie_domain(self, app: Quart) -> str | None:
         """Helper method to return the Cookie Domain for the App."""
-        rv = app.config["SESSION_COOKIE_DOMAIN"]
-        return rv if rv else None
+        pass
 
     def get_cookie_partitioned(self, app: Quart) -> bool:
         """Helper method to return the Cookie partitioned setting for the App."""
-        return app.config["SESSION_COOKIE_PARTITIONED"]
+        pass
 
     def get_cookie_path(self, app: Quart) -> str:
         """Helper method to return the Cookie path for the App."""
-        return app.config["SESSION_COOKIE_PATH"] or app.config["APPLICATION_ROOT"]
+        pass
 
     def get_cookie_httponly(self, app: Quart) -> bool:
         """Helper method to return if the Cookie should be HTTPOnly for the App."""
-        return app.config["SESSION_COOKIE_HTTPONLY"]
+        pass
 
     def get_cookie_secure(self, app: Quart) -> bool:
         """Helper method to return if the Cookie should be Secure for the App."""
-        return app.config["SESSION_COOKIE_SECURE"]
+        pass
 
     def get_cookie_samesite(self, app: Quart) -> str:
         """Helper method to return the Cookie Samesite configuration for the App."""
-        return app.config["SESSION_COOKIE_SAMESITE"]
+        pass
 
     def get_expiration_time(self, app: Quart, session: SessionMixin) -> datetime | None:
         """Helper method to return the Session expiration time.
@@ -81,10 +80,7 @@ class SessionInterface:
         If the session is not 'permanent' it will expire as and when
         the browser stops accessing the app.
         """
-        if session.permanent:
-            return datetime.now(timezone.utc) + app.permanent_session_lifetime
-        else:
-            return None
+        pass
 
     def should_set_cookie(self, app: Quart, session: SessionMixin) -> bool:
         """Helper method to return if the Set Cookie header should be present.
@@ -92,10 +88,7 @@ class SessionInterface:
         This triggers if the session is marked as modified or the app
         is configured to always refresh the cookie.
         """
-        if session.modified:
-            return True
-        save_each = app.config["SESSION_REFRESH_EACH_REQUEST"]
-        return save_each and session.permanent
+        pass
 
     async def open_session(
         self, app: Quart, request: BaseRequestWebsocket
@@ -146,25 +139,7 @@ class SecureCookieSessionInterface(SessionInterface):
 
         This will return None if the app is not configured for secrets.
         """
-        if not app.secret_key:
-            return None
-
-        keys: list[str | bytes] = []
-
-        if fallbacks := app.config["SECRET_KEY_FALLBACKS"]:
-            keys.extend(fallbacks)
-
-        keys.append(app.secret_key)  # itsdangerous expects current key at top
-        options = {
-            "key_derivation": self.key_derivation,
-            "digest_method": self.digest_method,
-        }
-        return URLSafeTimedSerializer(
-            keys,  # type: ignore[arg-type]
-            salt=self.salt,
-            serializer=self.serializer,
-            signer_kwargs=options,
-        )
+        pass
 
     async def open_session(
         self, app: Quart, request: BaseRequestWebsocket
@@ -174,19 +149,7 @@ class SecureCookieSessionInterface(SessionInterface):
         This will return None if a signing serializer is not available,
         usually if the config SECRET_KEY is not set.
         """
-        signer = self.get_signing_serializer(app)
-        if signer is None:
-            return None
-
-        cookie = request.cookies.get(self.get_cookie_name(app))
-        if cookie is None:
-            return self.session_class()
-        max_age = int(app.permanent_session_lifetime.total_seconds())
-        try:
-            data = signer.loads(cookie, max_age=max_age)
-            return self.session_class(data)
-        except BadSignature:
-            return self.session_class()
+        pass
 
     async def save_session(
         self,
@@ -195,57 +158,4 @@ class SecureCookieSessionInterface(SessionInterface):
         response: Response | WerkzeugResponse | None,
     ) -> None:
         """Saves the session to the response in a secure cookie."""
-        if response is None:
-            if session.modified:
-                app.logger.exception(
-                    "Secure Cookie Session modified during websocket handling. "
-                    "These modifications will be lost as a cookie cannot be set."
-                )
-            return
-
-        name = self.get_cookie_name(app)
-        domain = self.get_cookie_domain(app)
-        partitioned = self.get_cookie_partitioned(app)
-        path = self.get_cookie_path(app)
-        secure = self.get_cookie_secure(app)
-        samesite = self.get_cookie_samesite(app)
-        httponly = self.get_cookie_httponly(app)
-
-        # Add a "Vary: Cookie" header if the session was accessed at all.
-        if session.accessed:
-            response.vary.add("Cookie")
-
-        # If the session is modified to be empty, remove the cookie.
-        # If the session is empty, return without setting the cookie.
-        if not session:
-            if session.modified:
-                response.delete_cookie(
-                    name,
-                    domain=domain,
-                    partitioned=partitioned,
-                    path=path,
-                    secure=secure,
-                    samesite=samesite,
-                    httponly=httponly,
-                )
-                response.vary.add("Cookie")
-
-            return
-
-        if not self.should_set_cookie(app, session):
-            return
-
-        expires = self.get_expiration_time(app, session)
-        val = self.get_signing_serializer(app).dumps(dict(session))
-        response.set_cookie(
-            name,
-            val,
-            expires=expires,
-            httponly=httponly,
-            domain=domain,
-            partitioned=partitioned,
-            path=path,
-            secure=secure,
-            samesite=samesite,
-        )
-        response.vary.add("Cookie")
+        pass

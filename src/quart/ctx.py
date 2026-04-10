@@ -66,15 +66,7 @@ class _BaseRequestWebsocketContext:
         set the request url_rule and view_args and optionally a
         routing_exception.
         """
-        try:
-            (
-                self.request_websocket.url_rule,
-                self.request_websocket.view_args,
-            ) = self.url_adapter.match(  # type: ignore
-                return_rule=True
-            )  # noqa
-        except HTTPException as exception:
-            self.request_websocket.routing_exception = exception
+        pass
 
     async def push(self) -> None:
         raise NotImplementedError()
@@ -83,12 +75,7 @@ class _BaseRequestWebsocketContext:
         raise NotImplementedError()
 
     async def auto_pop(self, exc: BaseException | None) -> None:
-        if self.request_websocket.scope.get("_quart._preserve_context", False) or (
-            exc is not None and self.app.config["PRESERVE_CONTEXT_ON_EXCEPTION"]
-        ):
-            self.preserved = True
-        else:
-            await self.pop(exc)
+        pass
 
     async def __aenter__(self) -> _BaseRequestWebsocketContext:
         await self.push()
@@ -100,27 +87,10 @@ class _BaseRequestWebsocketContext:
         await self.auto_pop(exc_value)
 
     async def _push_appctx(self, token: Token) -> None:
-        app_ctx = _cv_app.get(None)
-        if app_ctx is None or app_ctx.app is not self.app:
-            app_ctx = self.app.app_context()
-            await app_ctx.push()
-        else:
-            app_ctx = None
-
-        self._cv_tokens.append((token, app_ctx))
+        pass
 
     async def _push(self) -> None:
-        if self.session is None:
-            session_interface = self.app.session_interface
-            self.session = await self.app.ensure_async(session_interface.open_session)(
-                self.app, self.request_websocket
-            )
-
-            if self.session is None:
-                self.session = await session_interface.make_null_session(self.app)
-
-        if self.url_adapter is not None:
-            self.match_request()
+        pass
 
 
 class RequestContext(_BaseRequestWebsocketContext):
@@ -147,11 +117,10 @@ class RequestContext(_BaseRequestWebsocketContext):
 
     @property
     def request(self) -> Request:
-        return cast(Request, self.request_websocket)
+        pass
 
     async def push(self) -> None:
-        await super()._push_appctx(_cv_request.set(self))
-        await super()._push()
+        pass
 
     async def pop(self, exc: BaseException | None = _sentinel) -> None:  # type: ignore
         try:
@@ -204,11 +173,10 @@ class WebsocketContext(_BaseRequestWebsocketContext):
 
     @property
     def websocket(self) -> Websocket:
-        return cast(Websocket, self.request_websocket)
+        pass
 
     async def push(self) -> None:
-        await super()._push_appctx(_cv_websocket.set(self))
-        await super()._push()
+        pass
 
     async def pop(self, exc: BaseException | None = _sentinel) -> None:  # type: ignore
         try:
@@ -259,11 +227,7 @@ class AppContext:
         return app_context
 
     async def push(self) -> None:
-        self._cv_tokens.append(_cv_app.set(self))
-        await appcontext_pushed.send_async(
-            self.app,
-            _sync_wrapper=self.app.ensure_async,  # type: ignore[arg-type]
-        )
+        pass
 
     async def pop(self, exc: BaseException | None = _sentinel) -> None:  # type: ignore
         try:
@@ -311,11 +275,7 @@ def after_this_request(func: AfterRequestCallable) -> AfterRequestCallable:
 
             ...
     """
-    ctx = _cv_request.get(None)
-    if ctx is None:
-        raise RuntimeError("Not within a request context")
-    ctx._after_request_functions.append(func)
-    return func
+    pass
 
 
 def after_this_websocket(func: AfterWebsocketCallable) -> AfterWebsocketCallable:
@@ -340,11 +300,7 @@ def after_this_websocket(func: AfterWebsocketCallable) -> AfterWebsocketCallable
             ...
 
     """
-    ctx = _cv_websocket.get(None)
-    if ctx is None:
-        raise RuntimeError("Not within a websocket context")
-    ctx._after_websocket_functions.append(func)
-    return func
+    pass
 
 
 def copy_current_app_context(func: Callable) -> Callable:
@@ -362,17 +318,7 @@ def copy_current_app_context(func: Callable) -> Callable:
             ...
 
     """
-    if not has_app_context():
-        raise RuntimeError("Attempt to copy app context outside of a app context")
-
-    app_context = _cv_app.get().copy()
-
-    @wraps(func)
-    async def wrapper(*args: Any, **kwargs: Any) -> Any:
-        async with app_context:
-            return await app_context.app.ensure_async(func)(*args, **kwargs)
-
-    return wrapper
+    pass
 
 
 def copy_current_request_context(func: Callable) -> Callable:
@@ -390,19 +336,7 @@ def copy_current_request_context(func: Callable) -> Callable:
             ...
 
     """
-    if not has_request_context():
-        raise RuntimeError(
-            "Attempt to copy request context outside of a request context"
-        )
-
-    request_context = _cv_request.get().copy()
-
-    @wraps(func)
-    async def wrapper(*args: Any, **kwargs: Any) -> Any:
-        async with request_context:
-            return await request_context.app.ensure_async(func)(*args, **kwargs)
-
-    return wrapper
+    pass
 
 
 def copy_current_websocket_context(func: Callable) -> Callable:
@@ -420,19 +354,7 @@ def copy_current_websocket_context(func: Callable) -> Callable:
             ...
 
     """
-    if not has_websocket_context():
-        raise RuntimeError(
-            "Attempt to copy websocket context outside of a websocket context"
-        )
-
-    websocket_context = _cv_websocket.get().copy()
-
-    @wraps(func)
-    async def wrapper(*args: Any, **kwargs: Any) -> Any:
-        async with websocket_context:
-            return await websocket_context.app.ensure_async(func)(*args, **kwargs)
-
-    return wrapper
+    pass
 
 
 def has_app_context() -> bool:
@@ -448,7 +370,7 @@ def has_app_context() -> bool:
 
     See also :func:`has_request_context`
     """
-    return _cv_app.get(None) is not None
+    pass
 
 
 def has_request_context() -> bool:

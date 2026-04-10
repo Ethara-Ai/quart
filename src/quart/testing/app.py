@@ -37,27 +37,13 @@ class TestApp:
         self._task: Awaitable[None] = None
 
     def test_client(self) -> TestClientProtocol:
-        return self.app.test_client()
+        pass
 
     async def startup(self) -> None:
-        scope: LifespanScope = {
-            "type": "lifespan",
-            "asgi": {"spec_version": "2.0"},
-            "state": {},
-        }
-        self._task = asyncio.ensure_future(
-            self.app(scope, self._asgi_receive, self._asgi_send)
-        )
-        await self._app_queue.put({"type": "lifespan.startup"})
-        await asyncio.wait_for(self._startup.wait(), timeout=self.startup_timeout)
-        if self._task.done():
-            # This will re-raise any exceptions in the task
-            await self._task
+        pass
 
     async def shutdown(self) -> None:
-        await self._app_queue.put({"type": "lifespan.shutdown"})
-        await asyncio.wait_for(self._shutdown.wait(), timeout=self.shutdown_timeout)
-        await self._task
+        pass
 
     async def __aenter__(self) -> TestApp:
         await self.startup()
@@ -69,16 +55,7 @@ class TestApp:
         await self.shutdown()
 
     async def _asgi_receive(self) -> ASGIReceiveEvent:
-        return await self._app_queue.get()
+        pass
 
     async def _asgi_send(self, message: ASGISendEvent) -> None:
-        if message["type"] == "lifespan.startup.complete":
-            self._startup.set()
-        elif message["type"] == "lifespan.shutdown.complete":
-            self._shutdown.set()
-        elif message["type"] == "lifespan.startup.failed":
-            self._startup.set()
-            raise LifespanError(f"Error during startup {message['message']}")
-        elif message["type"] == "lifespan.shutdown.failed":
-            self._shutdown.set()
-            raise LifespanError(f"Error during shutdown {message['message']}")
+        pass

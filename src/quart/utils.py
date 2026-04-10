@@ -34,13 +34,7 @@ class MustReloadError(Exception):
 
 def file_path_to_path(*paths: FilePath) -> Path:
     # Flask supports bytes paths
-    safe_paths: list[str | os.PathLike] = []
-    for path in paths:
-        if isinstance(path, bytes):
-            safe_paths.append(path.decode())
-        else:
-            safe_paths.append(path)
-    return Path(*safe_paths)
+    pass
 
 
 def run_sync(func: Callable[..., Any]) -> Callable[..., Coroutine[None, None, Any]]:
@@ -54,14 +48,7 @@ def run_sync(func: Callable[..., Any]) -> Callable[..., Coroutine[None, None, An
 
     @wraps(func)
     async def _wrapper(*args: Any, **kwargs: Any) -> Any:
-        loop = asyncio.get_running_loop()
-        result = await loop.run_in_executor(
-            None, copy_context().run, partial(func, *args, **kwargs)
-        )
-        if inspect.isgenerator(result):
-            return run_sync_iterable(result)
-        else:
-            return result
+        pass
 
     _wrapper._quart_async_wrapper = True  # type: ignore
     return _wrapper
@@ -95,11 +82,11 @@ def run_sync_iterable(iterable: Iterator[T]) -> AsyncIterator[T]:
 
 
 def encode_headers(headers: Headers) -> list[tuple[bytes, bytes]]:
-    return [(key.lower().encode(), value.encode()) for key, value in headers.items()]
+    pass
 
 
 def decode_headers(headers: Iterable[tuple[bytes, bytes]]) -> Headers:
-    return Headers([(key.decode(), value.decode()) for key, value in headers])
+    pass
 
 
 async def observe_changes(
@@ -173,14 +160,9 @@ def restart() -> None:
 async def cancel_tasks(tasks: set[asyncio.Task]) -> None:
     # Cancel any pending, and wait for the cancellation to
     # complete i.e. finish any remaining work.
-    for task in tasks:
-        task.cancel()
-    await asyncio.gather(*tasks, return_exceptions=True)
-    raise_task_exceptions(tasks)
+    pass
 
 
 def raise_task_exceptions(tasks: set[asyncio.Task]) -> None:
     # Raise any unexpected exceptions
-    for task in tasks:
-        if not task.cancelled() and task.exception() is not None:
-            raise task.exception()
+    pass

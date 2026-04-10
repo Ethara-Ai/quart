@@ -52,24 +52,16 @@ class TestHTTPConnection:
         self._task: Awaitable[None] = None
 
     async def send(self, data: bytes) -> None:
-        await self._send_queue.put(
-            {"type": "http.request", "body": data, "more_body": True}
-        )
+        pass
 
     async def send_complete(self) -> None:
-        await self._send_queue.put(
-            {"type": "http.request", "body": b"", "more_body": False}
-        )
+        pass
 
     async def receive(self) -> bytes:
-        data = await self._receive_queue.get()
-        if isinstance(data, Exception):
-            raise data
-        else:
-            return data
+        pass
 
     async def disconnect(self) -> None:
-        await self._send_queue.put({"type": "http.disconnect"})
+        pass
 
     async def __aenter__(self) -> TestHTTPConnection:
         self._task = asyncio.ensure_future(
@@ -91,29 +83,13 @@ class TestHTTPConnection:
                 raise data
 
     async def as_response(self) -> Response:
-        while not self._receive_queue.empty():
-            data = await self._receive_queue.get()
-            if isinstance(data, bytes):
-                self.response_data.extend(data)
-        return self.app.response_class(
-            bytes(self.response_data), self.status_code, self.headers
-        )
+        pass
 
     async def _asgi_receive(self) -> ASGIReceiveEvent:
-        return await self._send_queue.get()
+        pass
 
     async def _asgi_send(self, message: ASGISendEvent) -> None:
-        if message["type"] == "http.response.start":
-            self.headers = decode_headers(message["headers"])
-            self.status_code = message["status"]
-        elif message["type"] == "http.response.body":
-            await self._receive_queue.put(message["body"])
-        elif message["type"] == "http.response.push":
-            self.push_promises.append(
-                (message["path"], decode_headers(message["headers"]))
-            )
-        elif message["type"] == "http.disconnect":
-            await self._receive_queue.put(HTTPDisconnectError())
+        pass
 
 
 class TestWebsocketConnection:
@@ -147,54 +123,25 @@ class TestWebsocketConnection:
                 raise data
 
     async def receive(self) -> AnyStr:
-        data = await self._receive_queue.get()
-        if isinstance(data, Exception):
-            raise data
-        else:
-            return data
+        pass
 
     async def send(self, data: AnyStr) -> None:
-        if isinstance(data, str):
-            await self._send_queue.put({"type": "websocket.receive", "text": data})
-        else:
-            await self._send_queue.put({"type": "websocket.receive", "bytes": data})
+        pass
 
     async def receive_json(self) -> Any:
-        data = await self.receive()
-        return loads(data)
+        pass
 
     async def send_json(self, data: Any) -> None:
-        raw = dumps(data)
-        await self.send(raw)
+        pass
 
     async def close(self, code: int) -> None:
         await self._send_queue.put({"type": "websocket.close", "code": code})
 
     async def disconnect(self) -> None:
-        await self._send_queue.put({"type": "websocket.disconnect"})
+        pass
 
     async def _asgi_receive(self) -> ASGIReceiveEvent:
-        return await self._send_queue.get()
+        pass
 
     async def _asgi_send(self, message: ASGISendEvent) -> None:
-        if message["type"] == "websocket.accept":
-            self.accepted = True
-        elif message["type"] == "websocket.send":
-            await self._receive_queue.put(message.get("bytes") or message.get("text"))
-        elif message["type"] == "websocket.http.response.start":
-            self.headers = decode_headers(message["headers"])
-            self.status_code = message["status"]
-        elif message["type"] == "websocket.http.response.body":
-            self.response_data.extend(message["body"])
-            if not message.get("more_body", False):
-                await self._receive_queue.put(
-                    WebsocketResponseError(
-                        self.app.response_class(
-                            bytes(self.response_data), self.status_code, self.headers
-                        )
-                    )
-                )
-        elif message["type"] == "websocket.close":
-            await self._receive_queue.put(
-                WebsocketDisconnectError(message.get("code", 1000))
-            )
+        pass

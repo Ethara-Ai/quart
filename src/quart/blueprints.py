@@ -76,21 +76,10 @@ class Blueprint(SansioBlueprint):
         class.
 
         """
-        value = current_app.config["SEND_FILE_MAX_AGE_DEFAULT"]
-
-        if value is None:
-            return None
-
-        if isinstance(value, timedelta):
-            return int(value.total_seconds())
-
-        return value
-        return None
+        pass
 
     async def send_static_file(self, filename: str) -> Response:
-        if not self.has_static_folder:
-            raise RuntimeError("No static folder for this object")
-        return await send_from_directory(self.static_folder, filename)
+        pass
 
     async def open_resource(
         self,
@@ -106,10 +95,7 @@ class Blueprint(SansioBlueprint):
             async with await app.open_resource(path) as file_:
                 await file_.read()
         """
-        if mode not in {"r", "rb", "rt"}:
-            raise ValueError("Files can only be opened for reading")
-
-        return async_open(os.path.join(self.root_path, path), mode)  # type: ignore
+        pass
 
     def websocket(
         self,
@@ -150,18 +136,7 @@ class Blueprint(SansioBlueprint):
             strict_slashes: Strictly match the trailing slash present in the
                 path. Will redirect a leaf (no slash) to a branch (with slash).
         """
-
-        def decorator(func: T_websocket) -> T_websocket:
-            endpoint = options.pop("endpoint", None)
-            self.add_websocket(
-                rule,
-                endpoint,
-                func,
-                **options,
-            )
-            return func
-
-        return decorator
+        pass
 
     def add_websocket(
         self,
@@ -204,14 +179,7 @@ class Blueprint(SansioBlueprint):
             strict_slashes: Strictly match the trailing slash present in the
                 path. Will redirect a leaf (no slash) to a branch (with slash).
         """
-        return self.add_url_rule(
-            rule,
-            endpoint,
-            view_func,
-            methods={"GET"},
-            websocket=True,
-            **options,
-        )
+        pass
 
     @setupmethod
     def before_websocket(
@@ -234,8 +202,7 @@ class Blueprint(SansioBlueprint):
         Arguments:
             func: The before websocket function itself.
         """
-        self.before_websocket_funcs[None].append(func)
-        return func
+        pass
 
     @setupmethod
     def after_websocket(
@@ -258,8 +225,7 @@ class Blueprint(SansioBlueprint):
         Arguments:
             func: The after websocket function itself.
         """
-        self.after_websocket_funcs[None].append(func)
-        return func
+        pass
 
     @setupmethod
     def teardown_websocket(
@@ -279,8 +245,7 @@ class Blueprint(SansioBlueprint):
             func: The teardown websocket function itself.
             name: Optional blueprint key name.
         """
-        self.teardown_websocket_funcs[None].append(func)
-        return func
+        pass
 
     @setupmethod
     def before_app_websocket(self, func: T_before_websocket) -> T_before_websocket:
@@ -298,8 +263,7 @@ class Blueprint(SansioBlueprint):
                 ...
 
         """
-        self.record_once(lambda state: state.app.before_websocket(func))  # type: ignore
-        return func
+        pass
 
     @setupmethod
     def before_app_serving(self, func: T_before_serving) -> T_before_serving:
@@ -316,8 +280,7 @@ class Blueprint(SansioBlueprint):
                 ...
 
         """
-        self.record_once(lambda state: state.app.before_serving(func))  # type: ignore
-        return func
+        pass
 
     @setupmethod
     def after_app_websocket(self, func: T_after_websocket) -> T_after_websocket:
@@ -334,8 +297,7 @@ class Blueprint(SansioBlueprint):
             def after():
                 ...
         """
-        self.record_once(lambda state: state.app.after_websocket(func))  # type: ignore
-        return func
+        pass
 
     @setupmethod
     def after_app_serving(self, func: T_after_serving) -> T_after_serving:
@@ -351,8 +313,7 @@ class Blueprint(SansioBlueprint):
             def after():
                 ...
         """
-        self.record_once(lambda state: state.app.after_serving(func))  # type: ignore[attr-defined]
-        return func
+        pass
 
     @setupmethod
     def while_app_serving(self, func: T_while_serving) -> T_while_serving:
@@ -370,8 +331,7 @@ class Blueprint(SansioBlueprint):
                 ...  # Shutdown
 
         """
-        self.record_once(lambda state: state.app.while_serving(func))  # type: ignore[attr-defined]
-        return func
+        pass
 
     @setupmethod
     def teardown_app_websocket(self, func: T_teardown) -> T_teardown:
@@ -389,27 +349,7 @@ class Blueprint(SansioBlueprint):
             def teardown():
                 ...
         """
-        self.record_once(lambda state: state.app.teardown_websocket(func))  # type: ignore
-        return func
+        pass
 
     def _merge_blueprint_funcs(self, app: App, name: str) -> None:
-        super()._merge_blueprint_funcs(app, name)
-
-        def extend(bp_dict: dict, parent_dict: dict) -> None:
-            for key, values in bp_dict.items():
-                key = name if key is None else f"{name}.{key}"
-                parent_dict[key].extend(values)
-
-        for key, value in self.error_handler_spec.items():
-            key = name if key is None else f"{name}.{key}"
-            value = defaultdict(
-                dict,
-                {
-                    code: {exc_class: func for exc_class, func in code_values.items()}
-                    for code, code_values in value.items()
-                },
-            )
-            app.error_handler_spec[key] = value
-
-        extend(self.before_websocket_funcs, app.before_websocket_funcs)  # type: ignore
-        extend(self.after_websocket_funcs, app.after_websocket_funcs)  # type: ignore
+        pass
